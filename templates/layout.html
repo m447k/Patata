@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Patata: semillas agrícolas y domésticas para cultivo interior y exterior, pedidos minoristas y mayoreo internacional.">
+  <title>{% block titulo %}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='/css/style.css')}}">
+  <script src="{{ url_for('static', filename='/js/script.js')}}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <nav class="navbar" aria-label="Navegación principal">
+      <a class="brand" href="#inicio" aria-label="Patata, inicio">
+        <figure class="brand-mark">
+          <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <rect x="10" y="42" width="44" height="10" rx="1"></rect>
+            <rect x="18" y="34" width="28" height="8" rx="1"></rect>
+            <rect x="25" y="25" width="14" height="9" rx="1"></rect>
+            <rect x="29" y="15" width="6" height="10" rx="1"></rect>
+          </svg>
+          <span>Patata</span>
+        </figure>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+        <span class="sr-only">Abrir menú</span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+
+      <div class="nav-links" id="nav-links">
+        <a href="#semillas">Semillas</a>
+        <a href="#beneficios">Beneficios</a>
+        <a href="#proceso">Cómo funciona</a>
+        <a href="#historias">Historias</a>
+        <button class="button button-secondary js-open-modal" type="button" data-modal="login-modal">
+          Iniciar Sesión
+        </button>
+        <button class="button button-primary js-open-modal" type="button" data-modal="register-modal">
+          Registrarse
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div>
+        <a class="footer-brand" href="#inicio">Patata</a>
+        <p>Semillas para cultivar lo que imaginas.</p>
+      </div>
+      <nav aria-label="Enlaces del pie de página" class="footer-nav">
+        <a href="#semillas">Semillas</a>
+        <a href="#beneficios">Beneficios</a>
+        <a href="#mayoreo">Mayoreo</a>
+        <a href="#privacidad">Privacidad</a>
+        <a href="#terminos">Términos</a>
+      </nav>
+      <div class="social-links" aria-label="Redes sociales">
+        <a href="#instagram" aria-label="Instagram">IG</a>
+        <a href="#facebook" aria-label="Facebook">FB</a>
+        <a href="#linkedin" aria-label="LinkedIn">IN</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <small>© 2026 Patata. Todos los derechos reservados.</small>
+      <small>Diseñado con accesibilidad y cultivo responsable en mente.</small>
+    </div>
+  </footer>
+
+  <!-- Modales de autenticación -->
+  <div class="modal" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title" hidden>
+    <div class="modal-backdrop js-close-modal" data-close-modal="login-modal"></div>
+    <div class="modal-dialog" role="document">
+      <button class="modal-close js-close-modal" type="button" data-close-modal="login-modal" aria-label="Cerrar ventana">×</button>
+      <p class="eyebrow">Bienvenido de nuevo</p>
+      <h2 id="login-title">Iniciar Sesión</h2>
+      <p class="modal-intro">Accede para consultar pedidos y guardar tus semillas favoritas.</p>
+      <form class="auth-form" id="login-form">
+        <label for="login-email">Correo electrónico</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" required>
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+        <button class="button button-primary button-full" type="submit">Entrar</button>
+        <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="register-modal" role="dialog" aria-modal="true" aria-labelledby="register-title" hidden>
+    <div class="modal-backdrop js-close-modal" data-close-modal="register-modal"></div>
+    <div class="modal-dialog" role="document">
+      <button class="modal-close js-close-modal" type="button" data-close-modal="register-modal" aria-label="Cerrar ventana">×</button>
+      <p class="eyebrow">Empieza a cultivar</p>
+      <h2 id="register-title">Crear cuenta</h2>
+      <p class="modal-intro">Guarda productos, gestiona pedidos y recibe información de cultivo.</p>
+      <form class="auth-form" id="register-form">
+        <label for="register-name">Nombre</label>
+        <input id="register-name" name="name" type="text" autocomplete="name" required>
+        <label for="register-email">Correo electrónico</label>
+        <input id="register-email" name="email" type="email" autocomplete="email" required>
+        <label for="register-password">Contraseña</label>
+        <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="button button-primary button-full" type="submit">Crear cuenta</button>
+        <p class="form-message" id="register-message" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
