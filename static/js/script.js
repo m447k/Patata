@@ -197,21 +197,21 @@
   // FORMULARIOS DE AUTENTICACIÓN
   // =========================================================
 
-  const forms = [
-    {
-      form: document.getElementById("login-form"),
-      message: document.getElementById("login-message"),
-      text:
-        "Inicio de sesión de demostración listo. Conecta aquí tu backend de autenticación."
-    },
-
-    {
-      form: document.getElementById("register-form"),
-      message: document.getElementById("register-message"),
-      text:
-        "Cuenta de demostración preparada. Conecta aquí tu backend de registro."
-    }
-  ];
+//  const forms = [
+//    {
+//      form: document.getElementById("login-form"),
+//      message: document.getElementById("login-message"),
+//      text:
+//        "Inicio de sesión de demostración listo. Conecta aquí tu backend de autenticación."
+//    },
+//
+//    {
+//      form: document.getElementById("register-form"),
+//      message: document.getElementById("register-message"),
+//      text:
+//        "Cuenta de demostración preparada. Conecta aquí tu backend de registro."
+//    }
+//  ];
 
 
   forms.forEach(({ form, message, text }) => {
