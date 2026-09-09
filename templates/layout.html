@@ -36,11 +36,11 @@
       <p class="eyebrow">Bienvenido de nuevo</p>
       <h2 id="login-title">Iniciar Sesión</h2>
       <p class="modal-intro">Accede para consultar pedidos y guardar tus semillas favoritas.</p>
-      <form class="auth-form" id="login-form">
+      <form class="auth-form" action="{{ url_for('signin') }}" method="post" id="login-form">
         <label for="login-email">Correo electrónico</label>
-        <input id="login-email" name="email" type="email" autocomplete="email" required>
+        <input id="login-email" name="correo" type="email" autocomplete="email" required>
         <label for="login-password">Contraseña</label>
-        <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+        <input id="login-password" name="clave" type="password" autocomplete="current-password" minlength="8" required>
         <button class="button button-primary button-full" type="submit">Entrar</button>
         <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
       </form>
@@ -54,13 +54,13 @@
       <p class="eyebrow">Empieza a cultivar</p>
       <h2 id="register-title">Crear cuenta</h2>
       <p class="modal-intro">Guarda productos, gestiona pedidos y recibe información de cultivo.</p>
-      <form class="auth-form" action="registro" method="POST">
+      <form class="auth-form" action="{{ url_for('signup') }}" method="post">
         <label for="register-name">Nombre</label>
-        <input id="register-name" name="nombre" type="text" autocomplete="name" required>
+        <input id="register-name" name="nombre" type="text" autocomplete="nombre" required>
         <label for="register-email">Correo electrónico</label>
-        <input id="register-email" name="correo" type="email" autocomplete="email" required>
+        <input id="register-email" name="correo" type="email" autocomplete="correo" required>
         <label for="register-password">Contraseña</label>
-        <input id="register-password" name="clave" type="password" autocomplete="new-password" minlength="8" required>
+        <input id="register-password" name="clave" type="password" autocomplete="new-clave" minlength="8" required>
         <button class="button button-primary button-full" type="submit">Crear cuenta</button>
         <p class="form-message" id="register-message" role="status" aria-live="polite"></p>
       </form>
