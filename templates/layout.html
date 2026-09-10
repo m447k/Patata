@@ -54,7 +54,7 @@
       <p class="eyebrow">Empieza a cultivar</p>
       <h2 id="register-title">Crear cuenta</h2>
       <p class="modal-intro">Guarda productos, gestiona pedidos y recibe información de cultivo.</p>
-      <form class="auth-form" action="{{ url_for('signup') }}" method="post">
+      <form class="auth-form" action="/signup" method="POST">
         <label for="register-name">Nombre</label>
         <input id="register-name" name="nombre" type="text" autocomplete="nombre" required>
         <label for="register-email">Correo electrónico</label>

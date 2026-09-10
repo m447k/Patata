@@ -12,3 +12,5 @@ config = {
     'development': DevelopmentConfig 
 }
 
+MYSQL_PORT = 3307  # Cambia por 3307 si tu XAMPP/WAMP usa ese puerto
+
