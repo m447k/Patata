@@ -1,0 +1,46 @@
+{% extends 'layout.html' %}
+
+{% block titulo %}Tu carrito — Patata{% endblock %}
+
+{% block contenido %}
+<section class="section cart-section" aria-labelledby="cart-title">
+  <p class="eyebrow">Tu compra</p>
+  <h1 id="cart-title">Carrito</h1>
+
+  {% if items %}
+  <div class="cart-list">
+    {% for it in items %}
+    <article class="cart-item" data-id-producto="{{ it.id_producto }}">
+      <img src="{{ url_for('static', filename='img/productos/' ~ it.imagen) }}" alt="Semillas de {{ it.nombre }}" width="96" height="72">
+      <div class="cart-info">
+        <p class="card-kicker">{{ it.id_producto }}</p>
+        <h2>{{ it.nombre }}</h2>
+        <p>${{ it.precio }} {{ it.moneda }} c/u</p>
+      </div>
+      <form class="cart-qty" action="{{ url_for('carrito_actualizar') }}" method="post">
+        <input type="hidden" name="id_carrito" value="{{ it.id_carrito }}">
+        <label class="sr-only" for="q-{{ it.id_carrito }}">Cantidad</label>
+        <input id="q-{{ it.id_carrito }}" name="cantidad" type="number" min="1" max="{{ it.stock }}" value="{{ it.cantidad }}">
+        <button class="button button-secondary" type="submit">Actualizar</button>
+      </form>
+      <p class="cart-subtotal">${{ it.subtotal }} <small>{{ it.moneda }}</small></p>
+      <form action="{{ url_for('carrito_quitar') }}" method="post">
+        <input type="hidden" name="id_carrito" value="{{ it.id_carrito }}">
+        <button class="button cart-remove" type="submit" aria-label="Quitar {{ it.nombre }}">Quitar</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="cart-total">
+    {% for moneda_t, total in totales.items() %}
+    <p>Total {{ moneda_t }}: <strong>${{ total }}</strong></p>
+    {% endfor %}
+    <a class="button button-secondary" href="{{ url_for('home') }}#catalogo">Seguir comprando</a>
+  </div>
+  {% else %}
+  <p class="empty-note">Tu carrito está vacío.</p>
+  <a class="button button-primary" href="{{ url_for('home') }}#catalogo">Ver catálogo</a>
+  {% endif %}
+</section>
+{% endblock %}
