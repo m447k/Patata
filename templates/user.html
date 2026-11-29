@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+
+{% block titulo %}
+Patata — Catálogo
+{% endblock %}
+
+{% block contenido %}
+{# =====================================================================================================
+   user.html — catálogo del comprador. La ruta home_user de patata.py manda "productos" (SELECT * FROM producto).
+   Orden de columnas de cada fila: p[0]=id_producto p[1]=nombre p[2]=descripcion p[3]=presentacion p[4]=imagen
+   p[5]=precio_mxn p[6]=precio_usd p[7]=stock p[8]=categoria. Cada card agrega al carrito con la ruta iCarrito.
+   ===================================================================================================== #}
+{% set agricolas = productos|selectattr(8, 'equalto', 'Uso agrícola')|list %}
+{% set comestibles = productos|rejectattr(8, 'equalto', 'Uso agrícola')|list %}
+<section class="section catalogo-section" id="catalogo" aria-labelledby="catalogo-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Hola, {{ current_user.nombre }}</p>
+      <h2 id="catalogo-title">Semillas para tu mesa y para el campo.</h2>
+      <p>Elige la cantidad y la moneda de cada producto y agrégalo a tu carrito.</p>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('sCarrito') }}">Ver mi carrito</a>
+  </div>
+
+  <h3 class="catalogo-subtitle" id="catalogo-comestible">Consumo humano <span>{{ comestibles|length }} productos</span></h3>
+  <div class="product-grid">
+    {% for p in comestibles %}{% include 'components/producto_card.html' %}{% else %}
+    <p class="empty-note">El catálogo aún no está disponible. Importa static/sql/patata.sql en phpMyAdmin.</p>{% endfor %}
+  </div>
+
+  <h3 class="catalogo-subtitle" id="catalogo-agricola">Uso agrícola <span>{{ agricolas|length }} productos</span></h3>
+  <div class="product-grid">
+    {% for p in agricolas %}{% include 'components/producto_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endblock %}

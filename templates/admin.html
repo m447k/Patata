@@ -1,0 +1,49 @@
+{% extends 'layout.html' %}
+
+{% block titulo %}
+Patata — Administración
+{% endblock %}
+
+{% block contenido %}
+{# Panel del administrador (ruta home_admin de patata.py). Cada tarjeta lleva a una de las páginas de administración. #}
+<section class="section seed-section" id="panel" aria-labelledby="panel-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h1 id="panel-title">Hola, {{ current_user.nombre }}</h1>
+      <p>Gestiona las tablas de la base de datos desde aquí: cada botón abre una tabla con ventanas para agregar, editar y eliminar.</p>
+    </div>
+  </div>
+
+  <div class="seed-grid">
+    <article class="seed-card featured">
+      <div class="card-icon" aria-hidden="true">01</div>
+      <p class="card-kicker">Tabla usuario</p>
+      <h3>Usuarios</h3>
+      <p>Altas, cambios de perfil (A / U) y bajas de cuentas.</p>
+      <a href="{{ url_for('sUsuario') }}" class="card-link">Abrir <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="seed-card">
+      <div class="card-icon" aria-hidden="true">02</div>
+      <p class="card-kicker">Tabla producto</p>
+      <h3>Productos</h3>
+      <p>Inventario: precios, stock, fotos y categorías.</p>
+      <a href="{{ url_for('sProducto') }}" class="card-link">Abrir <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="seed-card">
+      <div class="card-icon" aria-hidden="true">03</div>
+      <p class="card-kicker">Tablas pedido y detalle_pedido</p>
+      <h3>Pedidos</h3>
+      <p>Compras pagadas, con comprador, tarjeta y productos.</p>
+      <a href="{{ url_for('sPedido') }}" class="card-link">Abrir <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="seed-card">
+      <div class="card-icon" aria-hidden="true">04</div>
+      <p class="card-kicker">Tabla carrito</p>
+      <h3>Carritos</h3>
+      <p>Lo que tiene cada comprador en su carrito.</p>
+      <a href="{{ url_for('carrito_admin') }}" class="card-link">Abrir <span aria-hidden="true">→</span></a>
+    </article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'layout.html' %}
+{% from 'components/ventana.html' import ventana %}
+
+{% block titulo %}
+Patata — Carritos
+{% endblock %}
+
+{% block head %}
+  {% include 'components/bootstrap_css.html' %}
+{% endblock %}
+
+{% block contenido %}
+
+{# =====================================================================================================
+   CARRITOS (ADMIN). La ruta carrito_admin de patata.py manda "registros": INNER JOIN de carrito + usuario + producto.
+   Orden de columnas de cada fila r:
+     r[0]=id_carrito  r[1]=id del usuario  r[2]=nombre  r[3]=correo  r[4]=id_producto  r[5]=producto
+     r[6]=stock  r[7]=cantidad  r[8]=precio_unitario  r[9]=moneda  r[10]=fecha_agregado
+   "compradores" son filas (id, nombre, correo) y "productos" filas (id_producto, nombre, stock), para los <select>.
+   Cada ventana envía su formulario a:
+     Agregar -> iCarrito (id_usuario, id_producto, cantidad, moneda)
+     Editar  -> uCarrito/<id> (updateCantidad, updateMoneda)
+     Eliminar-> dCarrito/<id>
+   ===================================================================================================== #}
+<section class="section catalogo-section" id="admin-carritos" aria-labelledby="admin-carritos-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h2 id="admin-carritos-title">Carritos</h2>
+      <p>{{ registros|length }} registros en la tabla carrito.</p>
+    </div>
+    <button type="button" class="btn btn-primary button button-primary" data-bs-toggle="modal" data-bs-target="#modalCarritoNuevo">
+      <i class="bi bi-cart-plus" aria-hidden="true"></i>&nbsp;Nuevo <!-- ICONO agregar: cambiar "bi-cart-plus" -->
+    </button>
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="tabla-admin">
+      <thead>
+        <tr>
+          <th>ID</th><th>Usuario</th><th>Producto</th><th class="num">Cantidad</th>
+          <th class="num">Precio c/u</th><th class="num">Subtotal</th><th>Agregado</th><th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in registros %}
+        <tr id="carrito-{{ r[0] }}">
+          <td>{{ r[0] }}</td>
+          <td>{{ r[2] }}<small>{{ r[3] }}</small></td>
+          <td>{{ r[5] }}<small>ID {{ r[4] }} · stock {{ r[6] }}</small></td>
+          <td class="num">{{ r[7] }}</td>
+          <td class="num">${{ r[8] }} {{ r[9] }}</td>
+          <td class="num">${{ "{:,.0f}".format(r[7] * r[8]) }} {{ r[9] }}</td>
+          <td>{{ r[10].strftime('%d/%m/%Y %H:%M') if r[10] else '' }}</td>
+          <td>
+            <div class="tabla-acciones">
+              <button type="button" class="btn btn-secondary button button-secondary" data-bs-toggle="modal" data-bs-target="#modalCarritoEditar{{ r[0] }}" aria-label="Editar registro {{ r[0] }}">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i> <!-- ICONO editar: cambiar "bi-pencil-square" -->
+              </button>
+              <button type="button" class="btn button button-peligro-suave" data-bs-toggle="modal" data-bs-target="#modalCarritoEliminar{{ r[0] }}" aria-label="Eliminar registro {{ r[0] }}">
+                <i class="bi bi-trash" aria-hidden="true"></i> <!-- ICONO eliminar: cambiar "bi-trash" -->
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td class="tabla-vacia" colspan="8">Ningún usuario tiene productos en su carrito.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ---------- Modal AGREGAR → iCarrito: si ese usuario ya tenía el producto, se suma la cantidad ---------- #}
+{% call ventana('modalCarritoNuevo', 'Agregar al carrito de un usuario', 'formCarritoNuevo', url_for('iCarrito'), boton='Guardar', icono='bi-check-circle') %}
+  <label for="nc-usuario">Usuario (comprador)</label>
+  <select id="nc-usuario" name="id_usuario" required>
+    {% for c in compradores %}<option value="{{ c[0] }}">{{ c[1] }} — {{ c[2] }}</option>{% else %}<option value="" disabled selected>No hay usuarios con perfil U</option>{% endfor %}
+  </select>
+
+  <label for="nc-producto">Producto</label>
+  <select id="nc-producto" name="id_producto" required>
+    {% for p in productos %}<option value="{{ p[0] }}">{{ p[0] }} · {{ p[1] }} (stock {{ p[2] }})</option>{% endfor %}
+  </select>
+
+  <label for="nc-cantidad">Cantidad</label>
+  <input type="number" id="nc-cantidad" name="cantidad" min="1" step="1" value="1" required>
+
+  <label for="nc-moneda">Moneda</label>
+  <select id="nc-moneda" name="moneda" required>
+    <option value="MXN">MXN</option>
+    <option value="USD">USD</option>
+  </select>
+{% endcall %}
+
+{# ---------- Una modal EDITAR → uCarrito/<id> y una ELIMINAR → dCarrito/<id> por cada registro ---------- #}
+{% for r in registros %}
+
+{% call ventana('modalCarritoEditar' ~ r[0], 'Editar registro ' ~ r[0], 'formCarritoEditar' ~ r[0], url_for('uCarrito', id=r[0]), boton='Guardar cambios', icono='bi-check-circle') %}
+  <p><strong>{{ r[2] }}</strong> · {{ r[5] }}</p>
+
+  <label for="ec{{ r[0] }}-cantidad">Cantidad (máximo {{ r[6] }})</label>
+  <input type="number" id="ec{{ r[0] }}-cantidad" name="updateCantidad" min="1" max="{{ r[6] }}" step="1" value="{{ r[7] }}" required>
+
+  <label for="ec{{ r[0] }}-moneda">Moneda</label>
+  <select id="ec{{ r[0] }}-moneda" name="updateMoneda" required>
+    <option value="MXN" {% if r[9] == 'MXN' %}selected{% endif %}>MXN</option>
+    <option value="USD" {% if r[9] == 'USD' %}selected{% endif %}>USD</option>
+  </select>
+  <span class="campo-ayuda">El precio unitario se recalcula con el precio actual del producto en esa moneda.</span>
+{% endcall %}
+
+{% call ventana('modalCarritoEliminar' ~ r[0], 'Eliminar del carrito', 'formCarritoEliminar' ~ r[0], url_for('dCarrito', id=r[0]), boton='Eliminar', icono='bi-trash', peligro=True) %}
+  <p>¿Quitar <strong>{{ r[5] }}</strong> (x{{ r[7] }}) del carrito de <strong>{{ r[2] }}</strong>?</p>
+{% endcall %}
+
+{% endfor %}
+
+{% endblock %}
+
+{% block scripts %}
+  {% include 'components/bootstrap_js.html' %}
+{% endblock %}

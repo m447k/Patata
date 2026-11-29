@@ -1,0 +1,92 @@
+{% extends 'layout.html' %}
+{% from 'components/ventana.html' import ventana %}
+
+{% block titulo %}Tu carrito — Patata{% endblock %}
+
+{% block head %}
+  {# Bootstrap solo para la modal de pago #}
+  {% include 'components/bootstrap_css.html' %}
+{% endblock %}
+
+{% block contenido %}
+{# =====================================================================================================
+   CARRITO DEL COMPRADOR. La ruta sCarrito de patata.py (INNER JOIN carrito + producto) manda:
+     carrito -> c[0]=id_carrito c[1]=id_producto c[2]=nombre c[3]=imagen c[4]=cantidad c[5]=precio_unitario c[6]=moneda c[7]=stock
+     totales -> {moneda: total}
+   Cambiar cantidad -> uCarrito/<id> (updateCantidad)  |  Quitar -> dCarrito/<id>  |  Pagar (modal) -> iPedido
+   ===================================================================================================== #}
+<section class="section cart-section" aria-labelledby="cart-title">
+  <p class="eyebrow">Tu compra</p>
+  <h1 id="cart-title">Carrito</h1>
+
+  {% if carrito %}
+  <div class="cart-list">
+    {% for c in carrito %}
+    <article class="cart-item" data-id-producto="{{ c[1] }}">
+      <img src="{{ imagen_producto(c[3]) }}" alt="Semillas de {{ c[2] }}" width="96" height="72">
+      <div class="cart-info">
+        <p class="card-kicker">{{ c[1] }}</p>
+        <h2>{{ c[2] }}</h2>
+        <p>${{ c[5] }} {{ c[6] }} c/u</p>
+      </div>
+      <form class="cart-qty" action="{{ url_for('uCarrito', id=c[0]) }}" method="post">
+        <label class="sr-only" for="q-{{ c[0] }}">Cantidad</label>
+        <input id="q-{{ c[0] }}" name="updateCantidad" type="number" min="1" max="{{ c[7] }}" value="{{ c[4] }}">
+        <button class="button button-secondary" type="submit">Actualizar</button>
+      </form>
+      <p class="cart-subtotal">${{ "{:,.0f}".format(c[4] * c[5]) }} <small>{{ c[6] }}</small></p>
+      <form action="{{ url_for('dCarrito', id=c[0]) }}" method="post">
+        <button class="button cart-remove" type="submit" aria-label="Quitar {{ c[2] }}">Quitar</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="cart-total">
+    {% for moneda_t, total in totales.items() %}
+    <p>Total {{ moneda_t }}: <strong>${{ "{:,.0f}".format(total) }}</strong></p>
+    {% endfor %}
+    <div class="cart-pay">
+      <a class="button button-secondary" href="{{ url_for('home_user') }}">Seguir comprando</a>
+      {# Abre la modal de pago (más abajo) #}
+      <button type="button" class="btn btn-primary button button-primary" data-bs-toggle="modal" data-bs-target="#modalPago">
+        <i class="bi bi-credit-card" aria-hidden="true"></i>&nbsp;Pagar <!-- ICONO pagar: cambiar "bi-credit-card" -->
+      </button>
+    </div>
+  </div>
+  {% else %}
+  <p class="empty-note">Tu carrito está vacío.</p>
+  <a class="button button-primary" href="{{ url_for('home_user') }}">Ver catálogo</a>
+  {% endif %}
+</section>
+
+{% if carrito %}
+{# Modal de pago → iPedido. Guarda la tarjeta (número, vencimiento y CVV como hash) en la tabla `tarjeta`, crea el
+   pedido en `pedido` + `detalle_pedido`, descuenta el stock y vacía el carrito. #}
+{% call ventana('modalPago', 'Pagar con tarjeta', 'formPago', url_for('iPedido'), boton='Pagar ahora', icono='bi-lock') %}
+  <p class="pago-nota">Total: {% for moneda_t, total in totales.items() %}<strong>${{ "{:,.0f}".format(total) }} {{ moneda_t }}</strong>{% if not loop.last %} y {% endif %}{% endfor %}</p>
+
+  <label for="pago-titular">Titular de la tarjeta</label>
+  <input type="text" id="pago-titular" name="titular" maxlength="100" autocomplete="cc-name" required>
+
+  <label for="pago-numero">Número de tarjeta</label>
+  <input type="text" id="pago-numero" name="numero" inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" autocomplete="cc-number" pattern="[0-9 ]{13,23}" required>
+
+  <div class="pago-fila">
+    <div>
+      <label for="pago-vencimiento">Vencimiento</label>
+      <input type="text" id="pago-vencimiento" name="vencimiento" inputmode="numeric" maxlength="7" placeholder="MM/AA" autocomplete="cc-exp" pattern="(0[1-9]|1[0-2]) ?/ ?([0-9]{2}|[0-9]{4})" required>
+    </div>
+    <div>
+      <label for="pago-cvv">CVV</label>
+      <input type="password" id="pago-cvv" name="cvv" inputmode="numeric" maxlength="4" autocomplete="cc-csc" pattern="[0-9]{3,4}" required>
+    </div>
+  </div>
+  <span class="campo-ayuda">Usa una tarjeta de prueba. Los datos se guardan solo como hash en la base de datos.</span>
+{% endcall %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% include 'components/bootstrap_js.html' %}
+{% endblock %}

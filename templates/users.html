@@ -1,0 +1,115 @@
+{% extends 'layout.html' %}
+{% from 'components/ventana.html' import ventana %}
+
+{% block titulo %}
+Patata — Usuarios
+{% endblock %}
+
+{% block head %}
+  {% include 'components/bootstrap_css.html' %}
+{% endblock %}
+
+{% block contenido %}
+
+{# =====================================================================================================
+   USUARIOS (ADMIN). La ruta sUsuario de patata.py manda "usuarios" (SELECT * FROM usuario).
+   Orden de columnas de cada fila u: u[0]=id  u[1]=nombre  u[2]=correo  u[3]=clave (hash, NUNCA se muestra)  u[4]=perfil
+   Cada ventana envía su formulario a una ruta de patata.py:
+     Agregar -> iUsuario   (nombre, correo, clave, perfil)
+     Editar  -> uUsuario/<id> (updateNombre, updateCorreo, updatePerfil)
+     Eliminar-> dUsuario/<id>
+   ===================================================================================================== #}
+<section class="section catalogo-section" id="admin-usuarios" aria-labelledby="admin-usuarios-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h2 id="admin-usuarios-title">Usuarios</h2>
+      <p>{{ usuarios|length }} cuentas en la tabla usuario.</p>
+    </div>
+    <button type="button" class="btn btn-primary button button-primary" data-bs-toggle="modal" data-bs-target="#modalUsuarioNuevo">
+      <i class="bi bi-person-plus" aria-hidden="true"></i>&nbsp;Nuevo <!-- ICONO agregar: cambiar "bi-person-plus" -->
+    </button>
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="tabla-admin">
+      <thead>
+        <tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Perfil</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr id="usuario-{{ u[0] }}">
+          <td>{{ u[0] }}</td>
+          <td>{{ u[1] }}{% if u[0] == current_user.id %} <small>(tú)</small>{% endif %}</td>
+          <td>{{ u[2] }}</td>
+          <td><span class="badge-perfil {% if u[4]|upper == 'A' %}es-admin{% endif %}">{{ 'Administrador' if u[4]|upper == 'A' else 'Usuario' }}</span></td>
+          <td>
+            <div class="tabla-acciones">
+              <button type="button" class="btn btn-secondary button button-secondary" data-bs-toggle="modal" data-bs-target="#modalUsuarioEditar{{ u[0] }}" aria-label="Editar {{ u[1] }}">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i> <!-- ICONO editar: cambiar "bi-pencil-square" -->
+              </button>
+              {% if u[0] != current_user.id %}
+              <button type="button" class="btn button button-peligro-suave" data-bs-toggle="modal" data-bs-target="#modalUsuarioEliminar{{ u[0] }}" aria-label="Eliminar {{ u[1] }}">
+                <i class="bi bi-trash" aria-hidden="true"></i> <!-- ICONO eliminar: cambiar "bi-trash" -->
+              </button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td class="tabla-vacia" colspan="5">No hay usuarios en la base de datos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ---------- Modal AGREGAR → iUsuario (la contraseña se guarda con hash) ---------- #}
+{% call ventana('modalUsuarioNuevo', 'Agregar usuario', 'formUsuarioNuevo', url_for('iUsuario'), boton='Guardar', icono='bi-check-circle') %}
+  <label for="nu-nombre">Nombre</label>
+  <input type="text" id="nu-nombre" name="nombre" maxlength="150" required>
+
+  <label for="nu-correo">Correo</label>
+  <input type="email" id="nu-correo" name="correo" maxlength="150" required>
+
+  <label for="nu-clave">Contraseña</label>
+  <input type="password" id="nu-clave" name="clave" minlength="8" autocomplete="new-password" required>
+
+  <label for="nu-perfil">Perfil</label>
+  <select id="nu-perfil" name="perfil" required>
+    <option value="U">U — Usuario</option>
+    <option value="A">A — Administrador</option>
+  </select>
+{% endcall %}
+
+{# ---------- Una modal EDITAR → uUsuario/<id> y una ELIMINAR → dUsuario/<id> por cada usuario ---------- #}
+{% for u in usuarios %}
+
+{% call ventana('modalUsuarioEditar' ~ u[0], 'Editar usuario ' ~ u[0], 'formUsuarioEditar' ~ u[0], url_for('uUsuario', id=u[0]), boton='Guardar cambios', icono='bi-check-circle') %}
+  <label for="eu{{ u[0] }}-nombre">Nombre</label>
+  <input type="text" id="eu{{ u[0] }}-nombre" name="updateNombre" maxlength="150" value="{{ u[1] }}" required>
+
+  <label for="eu{{ u[0] }}-correo">Correo</label>
+  <input type="email" id="eu{{ u[0] }}-correo" name="updateCorreo" maxlength="150" value="{{ u[2] }}" required>
+
+  <label for="eu{{ u[0] }}-perfil">Perfil</label>
+  <select id="eu{{ u[0] }}-perfil" name="updatePerfil" required>
+    <option value="U" {% if u[4]|upper == 'U' %}selected{% endif %}>U — Usuario</option>
+    <option value="A" {% if u[4]|upper == 'A' %}selected{% endif %}>A — Administrador</option>
+  </select>
+{% endcall %}
+
+{% if u[0] != current_user.id %}
+{% call ventana('modalUsuarioEliminar' ~ u[0], 'Eliminar usuario', 'formUsuarioEliminar' ~ u[0], url_for('dUsuario', id=u[0]), boton='Eliminar', icono='bi-trash', peligro=True) %}
+  <p>¿Eliminar a <strong>{{ u[1] }}</strong> ({{ u[2] }})?</p>
+  <p class="campo-ayuda">También se borrarán su carrito, sus tarjetas y su historial de pedidos.</p>
+{% endcall %}
+{% endif %}
+
+{% endfor %}
+
+{% endblock %}
+
+{% block scripts %}
+  {% include 'components/bootstrap_js.html' %}
+{% endblock %}

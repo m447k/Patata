@@ -1,0 +1,36 @@
+{# =====================================================================================================
+   NUEVO — ventana modal reutilizable (la misma de Bootstrap que ya usaba producto.html: encabezado, cuerpo y pie).
+   Se usa así en cada página:
+       {% from 'components/ventana.html' import ventana %}
+       {% call ventana('modalX', 'Título', 'formX', url_for('ruta'), boton='Guardar', icono='bi-check-circle') %}
+           ...campos del formulario...
+       {% endcall %}
+   El botón de abajo envía el formulario (atributo form="formX"), por eso queda fuera del <form> sin romper nada.
+   ===================================================================================================== #}
+{% macro ventana(id, titulo, form_id, accion_url, enctype='', boton='Guardar', icono='bi-check-circle', peligro=False) %}
+<div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-label" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="{{ id }}-label">{{ titulo }}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body">
+        <form id="{{ form_id }}" class="auth-form" method="POST" action="{{ accion_url }}"{% if enctype %} enctype="{{ enctype }}"{% endif %}>
+          {{ caller() }}
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary button button-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle" aria-hidden="true"></i>&nbsp;Cancelar <!-- ICONO cancelar: cambiar "bi-x-circle" -->
+        </button>
+        <button type="submit" form="{{ form_id }}" class="btn btn-primary button {{ 'button-peligro' if peligro else 'button-primary' }}">
+          <i class="bi {{ icono }}" aria-hidden="true"></i>&nbsp;{{ boton }} <!-- ICONO del botón principal: se cambia en cada página -->
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro %}

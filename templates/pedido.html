@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+
+{% block titulo %}
+Patata — Pedidos
+{% endblock %}
+
+{% block contenido %}
+{# =====================================================================================================
+   PEDIDOS (ADMIN, solo lectura). La ruta sPedido de patata.py manda dos listas con INNER JOIN:
+     pedidos  -> p[0]=id_pedido p[1]=nombre p[2]=correo p[3]=moneda p[4]=total p[5]=fecha p[6]=marca p[7]=ultimos4
+     detalles -> d[0]=id_pedido d[1]=nombre del producto d[2]=cantidad d[3]=precio_unitario
+   ===================================================================================================== #}
+<section class="section catalogo-section" id="admin-pedidos" aria-labelledby="admin-pedidos-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h2 id="admin-pedidos-title">Pedidos</h2>
+      <p>{{ pedidos|length }} pedidos pagados.</p>
+    </div>
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="tabla-admin">
+      <thead>
+        <tr><th>Pedido</th><th>Comprador</th><th>Productos</th><th class="num">Total</th><th>Tarjeta</th><th>Fecha</th></tr>
+      </thead>
+      <tbody>
+        {% for p in pedidos %}
+        <tr id="pedido-{{ p[0] }}">
+          <td>#{{ p[0] }}</td>
+          <td>{{ p[1] }}<small>{{ p[2] }}</small></td>
+          <td>
+            {% for d in detalles if d[0] == p[0] %}
+            {{ d[2] }} × {{ d[1] }}<small>${{ d[3] }} c/u</small>
+            {% endfor %}
+          </td>
+          <td class="num">${{ "{:,.0f}".format(p[4]) }} {{ p[3] }}</td>
+          <td>{% if p[6] %}{{ p[6] }} •••• {{ p[7] }}{% else %}<small>tarjeta eliminada</small>{% endif %}</td>
+          <td>{{ p[5].strftime('%d/%m/%Y %H:%M') if p[5] else '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td class="tabla-vacia" colspan="6">Todavía no hay pedidos pagados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

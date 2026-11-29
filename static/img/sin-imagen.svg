@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Sin imagen">
+  <rect width="400" height="300" fill="#dfe8e2"/>
+  <g fill="#17352b">
+    <ellipse cx="200" cy="170" rx="46" ry="62" transform="rotate(-18 200 170)"/>
+    <ellipse cx="148" cy="190" rx="26" ry="38" transform="rotate(24 148 190)" opacity=".75"/>
+    <ellipse cx="252" cy="196" rx="24" ry="34" transform="rotate(-34 252 196)" opacity=".75"/>
+  </g>
+  <path d="M200 112 C 196 94 190 84 178 76" stroke="#e6b84a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <text x="200" y="272" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17352b">Sin imagen</text>
+</svg>

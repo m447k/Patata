@@ -1,0 +1,154 @@
+{% extends 'layout.html' %}
+{% from 'components/ventana.html' import ventana %}
+
+{% block titulo %}
+Patata — Productos
+{% endblock %}
+
+{% block head %}
+  {# Bootstrap (solo para las modales) + iconos. Va ANTES de style.css para no pisar el diseño del sitio. #}
+  {% include 'components/bootstrap_css.html' %}
+{% endblock %}
+
+{% block contenido %}
+
+{# =====================================================================================================
+   PRODUCTOS (ADMIN) — inventario de la tabla `producto`.
+   La ruta sProducto de patata.py manda "productos" (SELECT * FROM producto). Cada ventana envía su formulario a:
+     Agregar -> iProducto  |  Editar -> uProducto/<id> (mismos campos que Agregar)  |  Eliminar -> dProducto/<id>
+   Orden de columnas de cada fila p (viene de ModelProducto.listar_admin):
+     p[0]=id_producto  p[1]=nombre  p[2]=descripcion  p[3]=presentacion  p[4]=imagen
+     p[5]=precio_mxn   p[6]=precio_usd  p[7]=stock  p[8]=categoria
+   ===================================================================================================== #}
+<section class="section catalogo-section" id="admin-productos" aria-labelledby="admin-productos-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h2 id="admin-productos-title">Inventario de productos</h2>
+      <p>{{ productos|length }} productos en la tabla producto.</p>
+    </div>
+    <!-- Botón que abre la modal AGREGAR (INSERT) -->
+    <button type="button" class="btn btn-primary button button-primary" data-bs-toggle="modal" data-bs-target="#modalProductoNuevo">
+      <i class="bi bi-plus-circle" aria-hidden="true"></i>&nbsp;Nuevo <!-- ICONO agregar: cambiar "bi-plus-circle" -->
+    </button>
+  </div>
+
+  <div class="tabla-wrap">
+    <table class="tabla-admin">
+      <thead>
+        <tr>
+          <th>ID</th><th>Imagen</th><th>Nombre</th><th>Categoría</th><th>Presentación</th>
+          <th class="num">MXN</th><th class="num">USD</th><th class="num">Stock</th><th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in productos %}
+        <tr id="producto-{{ p[0] }}">
+          <td>{{ p[0] }}</td>
+          <td><img src="{{ imagen_producto(p[4]) }}" alt="Semillas de {{ p[1] }}" loading="lazy"></td>
+          <td>{{ p[1] }}<small>{{ p[2] }}</small></td>
+          <td>{{ p[8] }}</td>
+          <td>{{ p[3] }}</td>
+          <td class="num">${{ p[5] }}</td>
+          <td class="num">${{ p[6] }}</td>
+          <td class="num {% if p[7] < 20 %}stock-bajo{% endif %}">{{ p[7] }}</td>
+          <td>
+            <div class="tabla-acciones">
+              <!-- Botón EDITAR: abre la modal de este producto (más abajo) -->
+              <button type="button" class="btn btn-secondary button button-secondary" data-bs-toggle="modal" data-bs-target="#modalProductoEditar{{ p[0] }}" aria-label="Editar {{ p[1] }}">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i> <!-- ICONO editar: cambiar "bi-pencil-square" -->
+              </button>
+              <!-- Botón ELIMINAR: abre la modal de confirmación -->
+              <button type="button" class="btn button button-peligro-suave" data-bs-toggle="modal" data-bs-target="#modalProductoEliminar{{ p[0] }}" aria-label="Eliminar {{ p[1] }}">
+                <i class="bi bi-trash" aria-hidden="true"></i> <!-- ICONO eliminar: cambiar "bi-trash" -->
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td class="tabla-vacia" colspan="9">Aún no hay productos en la base de datos. Importa static/sql/patata.sql o agrega uno con "Nuevo".</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ---------- Modal AGREGAR (INSERT). El ID es opcional: vacío = MySQL pone el siguiente número ---------- #}
+{% call ventana('modalProductoNuevo', 'Agregar producto', 'formProductoNuevo', url_for('iProducto'), enctype='multipart/form-data', boton='Guardar', icono='bi-check-circle') %}
+
+  <label for="nuevo-id">ID del producto (opcional)</label>
+  <input type="number" id="nuevo-id" name="id_producto" min="1">
+  <span class="campo-ayuda">Déjalo vacío para que se asigne solo.</span>
+
+  <label for="nuevo-nombre">Nombre</label>
+  <input type="text" id="nuevo-nombre" name="nombre" maxlength="100" required>
+
+  <label for="nuevo-descripcion">Descripción</label>
+  <input type="text" id="nuevo-descripcion" name="descripcion" maxlength="100" required>
+
+  <label for="nuevo-presentacion">Presentación</label>
+  <input type="text" id="nuevo-presentacion" name="presentacion" maxlength="100" required>
+
+  <label for="nuevo-imagen">Imagen</label>
+  <input type="file" id="nuevo-imagen" name="imagen" accept="image/png, image/jpeg, image/gif, image/webp" required>
+
+  <label for="nuevo-mxn">Precio (MXN)</label>
+  <input type="number" id="nuevo-mxn" name="precio_mxn" min="0" step="1" required>
+
+  <label for="nuevo-usd">Precio (USD)</label>
+  <input type="number" id="nuevo-usd" name="precio_usd" min="0" step="1" required>
+
+  <label for="nuevo-stock">Stock</label>
+  <input type="number" id="nuevo-stock" name="stock" min="0" step="1" required>
+
+  <label for="nuevo-categoria">Categoría</label>
+  <select id="nuevo-categoria" name="categoria" required>
+    <option value="Consumo humano">Consumo humano</option><option value="Uso agrícola">Uso agrícola</option>
+  </select>
+{% endcall %}
+
+{# ---------- Una modal EDITAR (UPDATE) y una ELIMINAR (DELETE) por cada producto ---------- #}
+{% for p in productos %}
+
+{% call ventana('modalProductoEditar' ~ p[0], 'Editar producto ' ~ p[0], 'formProductoEditar' ~ p[0], url_for('uProducto', id=p[0]), enctype='multipart/form-data', boton='Guardar cambios', icono='bi-check-circle') %}
+
+  <label for="ed{{ p[0] }}-nombre">Nombre</label>
+  <input type="text" id="ed{{ p[0] }}-nombre" name="nombre" maxlength="100" value="{{ p[1] }}" required>
+
+  <label for="ed{{ p[0] }}-descripcion">Descripción</label>
+  <input type="text" id="ed{{ p[0] }}-descripcion" name="descripcion" maxlength="100" value="{{ p[2] }}" required>
+
+  <label for="ed{{ p[0] }}-presentacion">Presentación</label>
+  <input type="text" id="ed{{ p[0] }}-presentacion" name="presentacion" maxlength="100" value="{{ p[3] }}" required>
+
+  <label for="ed{{ p[0] }}-imagen">Imagen (solo si quieres cambiarla)</label>
+  <input type="file" id="ed{{ p[0] }}-imagen" name="imagen" accept="image/png, image/jpeg, image/gif, image/webp">
+  <span class="campo-ayuda">Imagen actual: {{ p[4] }}</span>
+
+  <label for="ed{{ p[0] }}-mxn">Precio (MXN)</label>
+  <input type="number" id="ed{{ p[0] }}-mxn" name="precio_mxn" min="0" step="1" value="{{ p[5] }}" required>
+
+  <label for="ed{{ p[0] }}-usd">Precio (USD)</label>
+  <input type="number" id="ed{{ p[0] }}-usd" name="precio_usd" min="0" step="1" value="{{ p[6] }}" required>
+
+  <label for="ed{{ p[0] }}-stock">Stock</label>
+  <input type="number" id="ed{{ p[0] }}-stock" name="stock" min="0" step="1" value="{{ p[7] }}" required>
+
+  <label for="ed{{ p[0] }}-categoria">Categoría</label>
+  <select id="ed{{ p[0] }}-categoria" name="categoria" required>
+    <option value="Consumo humano" {% if p[8] == 'Consumo humano' %}selected{% endif %}>Consumo humano</option><option value="Uso agrícola" {% if p[8] == 'Uso agrícola' %}selected{% endif %}>Uso agrícola</option>
+  </select>
+{% endcall %}
+
+{% call ventana('modalProductoEliminar' ~ p[0], 'Eliminar producto', 'formProductoEliminar' ~ p[0], url_for('dProducto', id=p[0]), boton='Eliminar', icono='bi-trash', peligro=True) %}
+  <p>¿Eliminar <strong>{{ p[1] }}</strong> (ID {{ p[0] }})?</p>
+  <p class="campo-ayuda">También se quitará de los carritos que lo tengan. Los pedidos ya pagados conservan su historial.</p>
+{% endcall %}
+
+{% endfor %}
+
+{% endblock %}
+
+{% block scripts %}
+  {% include 'components/bootstrap_js.html' %}
+{% endblock %}

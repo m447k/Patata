@@ -1,0 +1,29 @@
+{# Card de producto para user.html. "p" es una fila de SELECT * FROM producto:
+   p[0]=id_producto  p[1]=nombre  p[2]=descripcion  p[3]=presentacion  p[4]=imagen
+   p[5]=precio_mxn   p[6]=precio_usd  p[7]=stock  p[8]=categoria #}
+<article class="product-card" id="producto-{{ p[0] }}" data-id-producto="{{ p[0] }}" data-categoria="{{ p[8] }}">
+  <figure class="product-card-img">
+    {# imagen_producto() está en patata.py: si el archivo todavía no existe en static/img muestra sin-imagen.svg #}
+    <img src="{{ imagen_producto(p[4]) }}" alt="Semillas de {{ p[1] }}" width="400" height="300" loading="lazy">
+    <span class="product-id" title="ID del producto en la base de datos">{{ p[0] }}</span>
+  </figure>
+  <div class="product-card-body">
+    <p class="card-kicker">{{ p[3] }} · Stock {{ p[7] }}</p>
+    <h4>{{ p[1] }}</h4>
+    <p class="product-desc">{{ p[2] }}</p>
+    <p class="product-price">${{ p[5] }} <small>MXN</small> · ${{ p[6] }} <small>USD</small></p>
+    {% if p[7] > 0 %}
+    {# Va a la ruta iCarrito de patata.py (INSERT en carrito; si el producto ya estaba, suma la cantidad) #}
+    <form class="add-form" action="{{ url_for('iCarrito') }}" method="post">
+      <input type="hidden" name="id_producto" value="{{ p[0] }}">
+      <label class="sr-only" for="cant-{{ p[0] }}">Cantidad de {{ p[1] }}</label>
+      <input id="cant-{{ p[0] }}" name="cantidad" type="number" min="1" max="{{ p[7] }}" value="1" required>
+      <label class="sr-only" for="mon-{{ p[0] }}">Moneda</label>
+      <select id="mon-{{ p[0] }}" name="moneda"><option value="MXN">MXN</option><option value="USD">USD</option></select>
+      <button class="button button-primary" type="submit">Agregar al carrito</button>
+    </form>
+    {% else %}
+    <p class="product-note">Agotado</p>
+    {% endif %}
+  </div>
+</article>
